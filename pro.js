@@ -42,7 +42,7 @@ const names=['Внешний вид','Часы','Фон','Общее','Поде�
 const pages=names.map(n=>{const p=el('div','');p.className='page';p.append(el('h3',n));return p});
 let at=0;
 for(const node of [...set.children].slice(1)){
- if(node.tagName==='H3'){if(node.textContent==='Часы')at=1;else if(node.textContent==='Фон')at=2;else if(node.textContent==='Готовые цвета'){at=0;pages[0].append(node)}continue}
+ if(node.tagName==='H3'){if(node.textContent==='Часы')at=1;else if(node.textContent==='Фон')at=2;else if(node.textContent==='Готовые цвета'){at=0;pages[0].append(node)}if(node.parentNode===set)node.remove();continue}
  const id=node.querySelector?.('input')?.id||node.id;
  const to=id==='engine'||node.querySelector?.('#engine')?3:id==='wall'||id==='nowall'?2:node.textContent.includes('Затемнить')||node.textContent.includes('Волна')?2:node.textContent.includes('прошлые')?3:node.querySelector?.('#theme,#accent')?0:at;
  pages[to].append(node);
@@ -88,3 +88,18 @@ $('tabs').ondragover=e=>{
  if(ref!==dragged&&ref!==dragged.nextSibling)$('tabs').insertBefore(dragged,ref);
 };
 $('tabs').ondragend=()=>{dragged?.classList.remove('drag');dragged=null;const order=[...$('tabs').children];tabs.sort((a,b)=>order.indexOf(a.el)-order.indexOf(b.el))};
+
+// панель открыта на новой вкладке и скрыта на сайтах
+document.head.insertAdjacentHTML('beforeend',`<style>
+#settings{align-content:start;grid-template-rows:auto auto;row-gap:18px}
+html:not([data-new]) #dock{visibility:hidden;transform:translate(-90px,-50%)}
+html[data-new] body.side main{margin-left:0}
+html[data-new] body.side #dock{left:8px;width:50px;height:var(--full);padding:8px 6px;overflow:visible;background:var(--bar);border:1px solid var(--line);box-shadow:0 12px 36px #0007}
+html[data-new] body.side #dock:before{opacity:0}html[data-new] body.side #dock button{opacity:1}
+</style>`);
+if(ui.side===undefined){ui.side=true;save('ui',ui)}
+keepSide();
+const page=t=>document.documentElement.toggleAttribute('data-new',!t.view);
+const selectWithDock=select;
+select=t=>{selectWithDock(t);page(t);$('settings').hidden=true;if(t.view&&!$('notes').hidden)shutNotes()};
+page(cur);
