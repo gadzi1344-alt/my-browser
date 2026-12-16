@@ -18,7 +18,7 @@ function createWindow() {
   });
 }
 
-const keys = { t: 'new', w: 'close', l: 'address', r: 'reload', f: 'find', d: 'star', h: 'history', j: 'downloads', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomReset' };
+const keys = { t: 'new', w: 'close', l: 'address', r: 'reload', b: 'side', f: 'find', d: 'star', h: 'history', j: 'downloads', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomReset' };
 app.on('web-contents-created', (_, wc) => {
   wc.on('will-attach-webview', (_e, prefs) => { delete prefs.preload; prefs.nodeIntegration = false; prefs.contextIsolation = true; });
   wc.setWindowOpenHandler(({ url }) => {   // новые окна открываем вкладками

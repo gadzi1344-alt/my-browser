@@ -16,13 +16,16 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 $('q').insertAdjacentHTML('beforebegin','<div id="c2"></div>');
 
+let drawn='';
 function clock(){
+ if(document.hidden||$('home').hidden)return;
  const d=new Date(),hm=d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),c=$('c2');c.className=ui.clock;
  const hand=(a,l,w)=>`<line x1="12" y1="12" x2="12" y2="${12-l}" style="stroke-width:${w}" transform="rotate(${a} 12 12)"/>`;
- c.innerHTML={off:'',big:hm,thin:d.toLocaleTimeString('ru'),
+ const html={off:'',big:hm,thin:d.toLocaleTimeString('ru'),
   date:`<b>${hm}</b><small>${d.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})}</small>`,
   flip:hm.split(':').map(x=>`<span>${x}</span>`).join(''),
   analog:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/>${hand(d.getHours()*30+d.getMinutes()/2,5,1.1)}${hand(d.getMinutes()*6,8,.7)}${hand(d.getSeconds()*6,9,.25)}</svg>`}[ui.clock];
+ if(html!==drawn)c.innerHTML=drawn=html;
 }
 const bgs={'':'',ocean:'linear-gradient(135deg,#0f2027,#2c5364)',sunset:'linear-gradient(135deg,#42275a,#c06c84,#f8b195)',aurora:'linear-gradient(135deg,#0b132b,#1c7c74,#5bc0be)',night:'linear-gradient(160deg,#000,#1a1a40)',candy:'linear-gradient(135deg,#7f53ac,#647dee)'};
 function paint(){
@@ -99,6 +102,7 @@ $('tabs').oncontextmenu=e=>{
 };
 
 if(ui.restore)load('session',[]).forEach(u=>add(u));
-const keep=()=>save('session',tabs.map(t=>t.url).filter(Boolean));
+let kept='';
+const keep=()=>{const u=tabs.map(t=>t.url).filter(Boolean),k=u.join();if(k!==kept){kept=k;save('session',u)}};
 setInterval(keep,3000);addEventListener('beforeunload',keep);
 paint();setInterval(clock,1000);

@@ -140,4 +140,4 @@ const cmds={new:()=>add(),close:()=>close(cur),address:()=>$('address').select()
 api.onCmd((c,u)=>cmds[c](u));
 const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 tick();setInterval(tick,1000);apply();add();
-</script><script src="extra.js"></script><script src="more.js"></script></body></html>
+</script><script src="extra.js"></script><script src="more.js"></script><script src="side.js"></script></body></html>
