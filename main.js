@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, session, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, session, dialog, shell } = require('electron');
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 let win;
@@ -16,7 +16,7 @@ function createWindow() {
   });
 }
 
-const keys = { t: 'new', w: 'close', l: 'address', r: 'reload' };
+const keys = { t: 'new', w: 'close', l: 'address', r: 'reload', f: 'find', d: 'star', h: 'history', j: 'downloads', '=': 'zoomIn', '+': 'zoomIn', '-': 'zoomOut', '0': 'zoomReset' };
 app.on('web-contents-created', (_, wc) => {
   wc.on('will-attach-webview', (_e, prefs) => { delete prefs.preload; prefs.nodeIntegration = false; prefs.contextIsolation = true; });
   wc.setWindowOpenHandler(({ url }) => {   // новые окна открываем вкладками
@@ -24,7 +24,8 @@ app.on('web-contents-created', (_, wc) => {
     return { action: 'deny' };
   });
   wc.on('before-input-event', (e, i) => {
-    const c = keys[i.key.toLowerCase()];
+    const k = i.code === 'KeyT' && i.shift ? '' : (i.code.startsWith('Key') ? i.code.slice(3) : i.key).toLowerCase();
+    const c = k ? keys[k] : 'reopen';
     if (i.type === 'keyDown' && (i.control || i.meta) && c) { e.preventDefault(); win.webContents.send('cmd', c); }
   });
 });
@@ -35,7 +36,25 @@ ipcMain.on('win', (_, a) => {
   else win.close();
 });
 
+const files = new Map();
+ipcMain.on('dl', (_, id, a) => {
+  const f = files.get(id); if (!f) return;
+  if (a === 'cancel') f.item.cancel();
+  else if (f.item.getState() === 'completed') a === 'open' ? shell.openPath(f.item.getSavePath()) : shell.showItemInFolder(f.item.getSavePath());
+});
+function watchDownloads() {
+  let n = 0;
+  session.defaultSession.on('will-download', (_e, item) => {
+    const id = ++n; files.set(id, { item });
+    const send = state => !win.isDestroyed() && win.webContents.send('download', { id, name: item.getFilename(), got: item.getReceivedBytes(), total: item.getTotalBytes(), state });
+    item.on('updated', () => send('progressing'));
+    item.once('done', (_x, s) => send(s));
+    send('progressing');
+  });
+}
+
 app.whenReady().then(() => {
+  watchDownloads();
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'fullscreen'));
   createWindow();
   autoUpdater.on('update-downloaded', async () => {

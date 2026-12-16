@@ -24,6 +24,12 @@ webview{visibility:hidden;background:#fff}webview.on{visibility:visible}
 #home h1{font-size:56px;font-weight:300}
 #q{width:min(560px,85%);padding:14px 22px;border-radius:30px;box-shadow:0 0 0 2px var(--accent)}
 #settings{position:fixed;right:12px;top:96px;z-index:5;background:var(--bar);padding:16px;border-radius:16px;box-shadow:0 12px 40px #0007;display:grid;gap:12px;animation:pop .2s}
+#panel{position:fixed;right:12px;top:96px;bottom:12px;width:340px;z-index:6;overflow:auto;background:var(--bar);padding:14px;border-radius:16px;box-shadow:0 12px 40px #0007;animation:pop .2s}
+.item{padding:8px 0;border-bottom:1px solid #8883;overflow-wrap:anywhere}.item small{display:block;opacity:.65}
+#find{justify-content:flex-end;background:var(--bar)}#ftext{background:var(--bg)}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px}#tiles button{background:var(--bar);max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#home{background-size:cover;background-position:center}
+.tab img{width:16px;height:16px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -31,13 +37,17 @@ webview{visibility:hidden;background:#fff}webview.on{visibility:visible}
  <div class="row" id="top"><div id="tabs"></div><button id="plus" title="Новая вкладка">+</button><span class="grow"></span>
   <button data-w="min" title="Свернуть">—</button><button data-w="max" title="Развернуть">▢</button><button data-w="close" title="Закрыть">✕</button></div>
  <div class="row"><button id="back" title="Назад">←</button><button id="fwd" title="Вперёд">→</button><button id="reload" title="Обновить">⟳</button>
-  <input id="address" placeholder="Адрес или запрос" spellcheck="false"><button id="gear" title="Настройки">⚙</button></div>
+  <input id="address" placeholder="Адрес или запрос" spellcheck="false"><button id="star" title="Закладка (Ctrl+D)">☆</button><button data-p="downloads" title="Загрузки (Ctrl+J)">⭳</button><button data-p="bookmarks" title="Закладки">🔖</button><button data-p="history" title="История (Ctrl+H)">🕘</button><button id="gear" title="Настройки">⚙</button></div>
 </header>
-<main><div id="home"><h1 id="clock"></h1><input id="q"></div></main>
+<div class="row" id="find" hidden><input id="ftext" placeholder="Найти на странице"><span id="fcount"></span><button id="fclose">✕</button></div>
+<main><div id="home"><h1 id="clock"></h1><input id="q"><div id="tiles"></div></div></main>
+<aside id="panel" hidden></aside>
 <div id="settings" hidden>
  <label>Поисковик <select id="engine"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="yandex">Яндекс</option></select></label>
  <label>Тема <select id="theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
  <label>Цвет акцента <input type="color" id="accent"></label>
+ <label>Обои <input type="file" id="wall" accept="image/*"></label><button id="nowall">Убрать обои</button>
+ <label><input type="checkbox" id="showclock"> Показывать часы</label>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -45,13 +55,13 @@ const engines={duck:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google'
 let cfg={engine:'duck',theme:'dark',accent:'#8b7cff'};
 try{Object.assign(cfg,JSON.parse(localStorage.cfg))}catch{}
 function apply(){
- for(const k in cfg)$(k).value=cfg[k];
+ for(const k in cfg)if($(k))$(k).value=cfg[k];
  document.body.className=cfg.theme==='light'?'light':'';
  document.documentElement.style.setProperty('--accent',cfg.accent);
  $('q').placeholder='Искать в '+engines[cfg.engine][0];
  localStorage.cfg=JSON.stringify(cfg);
 }
-for(const k in cfg)$(k).oninput=e=>{cfg[k]=e.target.value;apply()};
+for(const k in cfg)if($(k))$(k).oninput=e=>{cfg[k]=e.target.value;apply()};
 let tabs=[],cur;
 function toUrl(s){
  if(/^https?:\/\//i.test(s))return s;
@@ -97,4 +107,4 @@ const cmds={new:()=>add(),close:()=>close(cur),address:()=>$('address').select()
 api.onCmd((c,u)=>cmds[c](u));
 const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 tick();setInterval(tick,1000);apply();add();
-</script></body></html>
+</script><script src="extra.js"></script></body></html>
