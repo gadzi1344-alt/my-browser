@@ -18,7 +18,7 @@ dialog input{width:100%;margin-bottom:10px;padding:9px 12px;background:var(--fie
 </style>`);
 
 // быстрые ссылки
-let dial=load('dial',[['YouTube','https://youtube.com'],['Telegram','https://web.telegram.org'],['GitHub','https://github.com'],['Roblox','https://roblox.com']]);
+let dial=load('dial',[]);
 $('q').insertAdjacentHTML('afterend','<div id="dial"></div>');
 document.body.insertAdjacentHTML('beforeend','<dialog id="dlg"><h3>Новая быстрая ссылка</h3><input id="dname" placeholder="Название"><input id="durl" placeholder="Адрес, например vk.com"><button class="btn" id="dok">Добавить</button> <button id="dno">Отмена</button></dialog>');
 function drawDial(){

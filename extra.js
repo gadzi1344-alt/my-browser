@@ -40,14 +40,14 @@ function watch(v){
  v.addEventListener('did-stop-loading',()=>t.el.classList.remove('load'));
  v.addEventListener('focus',closePop);
  v.addEventListener('page-favicon-updated',e=>{icon.src=e.favicons[0];icon.hidden=false});
- v.addEventListener('did-navigate',()=>{hist.unshift({url:v.getURL(),time:Date.now()});hist.length=Math.min(hist.length,300);save('hist',hist);refresh()});
- v.addEventListener('page-title-updated',e=>{const h=hist.find(x=>x.url===v.getURL());if(h){h.title=e.title;save('hist',hist)}});
+ v.addEventListener('did-navigate',()=>{if(t.priv)return;hist.unshift({url:v.getURL(),time:Date.now()});hist.length=Math.min(hist.length,300);save('hist',hist);refresh()});
+ v.addEventListener('page-title-updated',e=>{if(t.priv)return;const h=hist.find(x=>x.url===v.getURL());if(h){h.title=e.title;save('hist',hist)}});
  v.addEventListener('found-in-page',e=>$('fcount').textContent=e.result.activeMatchOrdinal+' / '+e.result.matches);
 }
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.tagName==='WEBVIEW'&&watch(n)))).observe(document.querySelector('main'),{childList:true});
 
 const oldSelect=select;select=t=>{hideFind();oldSelect(t);refresh()};
-const oldClose=close;close=t=>{if(t.url)closed.push(t.url);oldClose(t)};
+const oldClose=close;close=t=>{if(t.url&&!t.priv)closed.push(t.url);oldClose(t)};
 
 function hideFind(){if(!$('find').hidden){$('find').hidden=true;cur?.view?.stopFindInPage('clearSelection')}}
 $('fclose').onclick=hideFind;

@@ -22,12 +22,12 @@ const keys = { t: 'new', w: 'close', l: 'address', r: 'reload', b: 'side', f: 'f
 app.on('web-contents-created', (_, wc) => {
   wc.on('will-attach-webview', (_e, prefs) => { delete prefs.preload; prefs.nodeIntegration = false; prefs.contextIsolation = true; });
   wc.setWindowOpenHandler(({ url }) => {   // новые окна открываем вкладками
-    if (/^https?:/.test(url)) win.webContents.send('cmd', 'open', url);
+    if (/^https?:/.test(url)) win.webContents.send('cmd', wc.session === session.fromPartition('incognito') ? 'openPrivate' : 'open', url);
     return { action: 'deny' };
   });
   wc.on('before-input-event', (e, i) => {
     const k = i.code === 'KeyT' && i.shift ? '' : (i.code.startsWith('Key') ? i.code.slice(3) : i.key).toLowerCase();
-    const c = k ? keys[k] : 'reopen';
+    const c = i.shift && i.code === 'KeyN' ? 'private' : k ? keys[k] : 'reopen';
     if (i.type === 'keyDown' && (i.control || i.meta) && c) { e.preventDefault(); win.webContents.send('cmd', c); }
   });
 });
@@ -52,7 +52,7 @@ ipcMain.on('dl', (_, id, a) => {
 });
 function watchDownloads() {
   let n = 0;
-  session.defaultSession.on('will-download', (_e, item) => {
+  for (const s of [session.defaultSession, session.fromPartition('incognito')]) s.on('will-download', (_e, item) => {
     const id = ++n; files.set(id, { item });
     const send = state => !win.isDestroyed() && win.webContents.send('download', { id, name: item.getFilename(), got: item.getReceivedBytes(), total: item.getTotalBytes(), state });
     item.on('updated', () => send('progressing'));
@@ -63,6 +63,8 @@ function watchDownloads() {
 
 app.whenReady().then(() => {
   watchDownloads();
+  session.fromPartition('incognito').setPermissionRequestHandler((_w, p, cb) => cb(p === 'fullscreen'));
+  ipcMain.on('wipe', () => { const s = session.fromPartition('incognito'); s.clearStorageData(); s.clearCache(); });
   session.defaultSession.setPermissionRequestHandler((_w, p, cb) => cb(p === 'fullscreen'));
   createWindow();
   autoUpdater.on('update-downloaded', async () => {

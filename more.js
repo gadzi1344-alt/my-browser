@@ -87,7 +87,7 @@ $('tabs').oncontextmenu=e=>{
  const m=el('div','');m.id='menu';
  const item=(n,f)=>m.append(el('button',n,f));
  item('Новая вкладка',()=>add());
- if(t.url)item('Дублировать',()=>add(t.url));
+ if(t.url)item('Дублировать',()=>{nextPriv=t.priv;add(t.url)});
  item(t.pinned?'Открепить':'Закрепить',()=>{t.pinned=!t.pinned;t.el.classList.toggle('pin',t.pinned)});
  if(t.view){
   item(t.view.isAudioMuted()?'Включить звук':'Выключить звук',()=>t.view.setAudioMuted(!t.view.isAudioMuted()));
@@ -103,6 +103,6 @@ $('tabs').oncontextmenu=e=>{
 
 if(ui.restore)load('session',[]).forEach(u=>add(u));
 let kept='';
-const keep=()=>{const u=tabs.map(t=>t.url).filter(Boolean),k=u.join();if(k!==kept){kept=k;save('session',u)}};
+const keep=()=>{const u=tabs.filter(t=>!t.priv).map(t=>t.url).filter(Boolean),k=u.join();if(k!==kept){kept=k;save('session',u)}};
 setInterval(keep,3000);addEventListener('beforeunload',keep);
 paint();setInterval(clock,1000);

@@ -95,7 +95,7 @@ function apply(){
  localStorage.cfg=JSON.stringify(cfg);
 }
 for(const k in cfg)if($(k))$(k).oninput=e=>{cfg[k]=e.target.value;apply()};
-let tabs=[],cur;
+let tabs=[],cur,nextPriv=false;
 function toUrl(s){
  if(/^https?:\/\//i.test(s))return s;
  if(/^(localhost(:\d+)?|[^\s\/]+\.[^\s\/]{2,})(\/\S*)?$/.test(s))return 'https://'+s;
@@ -110,7 +110,7 @@ function go(url,t=cur){
  t.url=url;
  if(t.view){t.view.src=url}else{
   const v=t.view=document.createElement('webview');
-  v.setAttribute('allowpopups','');v.src=url;
+  v.setAttribute('allowpopups','');if(t.priv)v.setAttribute('partition','incognito');v.src=url;
   const sync=()=>{t.url=v.getURL();if(t===cur)$('address').value=t.url};
   v.addEventListener('did-navigate',sync);v.addEventListener('did-navigate-in-page',sync);
   v.addEventListener('page-title-updated',e=>t.name.textContent=e.title);
@@ -121,7 +121,7 @@ function go(url,t=cur){
 function add(url){
  const el=document.createElement('div'),name=document.createElement('span'),x=document.createElement('button');
  el.className='tab';name.textContent='Новая вкладка';x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';const spin=document.createElement('i');spin.className='spin';el.append(spin,name,x);
- const t={el,name,url:''};tabs.push(t);$('tabs').append(el);
+ const t={el,name,url:'',priv:nextPriv};nextPriv=false;if(t.priv){el.classList.add('priv');name.textContent='Инкогнито'}tabs.push(t);$('tabs').append(el);
  el.onclick=()=>select(t);x.onclick=e=>{e.stopPropagation();close(t)};
  select(t);url?go(url,t):$('q').focus();
 }
@@ -140,4 +140,4 @@ const cmds={new:()=>add(),close:()=>close(cur),address:()=>$('address').select()
 api.onCmd((c,u)=>cmds[c](u));
 const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
 tick();setInterval(tick,1000);apply();add();
-</script><script src="extra.js"></script><script src="more.js"></script><script src="side.js"></script></body></html>
+</script><script src="extra.js"></script><script src="more.js"></script><script src="side.js"></script><script src="pro.js"></script></body></html>
