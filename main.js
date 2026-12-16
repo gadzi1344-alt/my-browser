@@ -2,6 +2,8 @@ const { app, BrowserWindow, ipcMain, session, dialog, shell } = require('electro
 const path = require('path');
 const { autoUpdater } = require('electron-updater');
 let win;
+// прежняя папка данных, чтобы закладки и настройки не пропали после переименования
+app.setPath('userData', path.join(app.getPath('appData'), 'MyBrowser'));
 
 function createWindow() {
   win = new BrowserWindow({

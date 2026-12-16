@@ -1,59 +1,92 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>MyBrowser</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>WAVE</title>
 <style>
-:root{--bg:#171a2b;--bar:#222640;--fg:#eceefa;--accent:#8b7cff}
-.light{--bg:#f3f4fb;--bar:#dfe2f3;--fg:#1d2033}
+:root{--bg:#0f1621;--bar:#1c2736;--field:#111a27;--fg:#e6eef8;--dim:#93a3b8;--hover:#ffffff14;--line:#ffffff17;--accent:#4cc2ff;--ease:cubic-bezier(.2,0,0,1)}
+.light{--bg:#dce4ee;--bar:#fff;--field:#eef2f7;--fg:#17212f;--dim:#5b6b80;--hover:#0000000d;--line:#0000001a}
 *{box-sizing:border-box;margin:0}
-body{height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px "Segoe UI",sans-serif;overflow:hidden;animation:open .45s cubic-bezier(.2,.9,.3,1.2)}
-@keyframes open{from{transform:scale(.94);opacity:0}}
-@keyframes pop{from{transform:translateY(8px);opacity:0}}
-button,input,select{font:inherit;color:inherit;border:0;border-radius:10px;background:transparent;padding:6px 11px}
-button{cursor:pointer;transition:background .2s,transform .1s}button:hover{background:#8884}button:active{transform:scale(.9)}
-:focus-visible{outline:2px solid var(--accent)}
-header{background:var(--bar)}
-.row{display:flex;gap:6px;align-items:center;padding:6px 8px}
-#top{-webkit-app-region:drag}#top button,#top .tab{-webkit-app-region:no-drag}
-#tabs{display:flex;gap:4px;min-width:0;overflow:hidden}
-.tab{display:flex;align-items:center;gap:6px;width:190px;min-width:60px;padding:6px 6px 6px 12px;border-radius:12px;cursor:pointer;animation:pop .25s}
-.tab.on{background:var(--bg)}.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab button{padding:0 6px}
-.grow{flex:1}
-#address,#q,select{background:var(--bg)}#address{flex:1;border-radius:20px;padding:7px 16px}
-main{flex:1;position:relative;margin:8px;border-radius:16px;overflow:hidden}
+body{height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:13px "Segoe UI",sans-serif;overflow:hidden;user-select:none}
+button,input,select,.btn{font:inherit;color:inherit;border:0;border-radius:8px;background:transparent}
+button,.btn,select{cursor:pointer;padding:7px 12px;transition:background .18s var(--ease),transform .12s var(--ease),color .18s}
+button:hover,.btn:hover{background:var(--hover)}button:active{transform:scale(.92)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header button{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;flex:none}
+.row{display:flex;gap:4px;align-items:center}
+#top{height:42px;padding:8px 0 0 10px;align-items:flex-end;-webkit-app-region:drag}
+#top button,.tab{-webkit-app-region:no-drag}
+#tabs{display:flex;min-width:0;height:34px}
+.tab{position:relative;display:flex;align-items:center;gap:8px;width:230px;min-width:48px;padding:0 6px 0 12px;border-radius:10px 10px 0 0;transition:background .18s;animation:tab .22s var(--ease)}
+.tab:hover{background:var(--hover)}.tab.on{background:var(--bar)}
+.tab.on:before,.tab.on:after{content:"";position:absolute;bottom:0;width:10px;height:10px}
+.tab.on:before{left:-10px;background:radial-gradient(circle at 0 0,transparent 10px,var(--bar) 10.5px)}
+.tab.on:after{right:-10px;background:radial-gradient(circle at 100% 0,transparent 10px,var(--bar) 10.5px)}
+.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab img{width:16px;height:16px;flex:none}
+.tab.load img{display:none}.tab.load:after,.tab.load .spin{content:""}
+.spin{display:none;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;flex:none;animation:spin .7s linear infinite}
+.tab.load .spin{display:block}
+header .tab button{width:20px;height:20px}.tab button svg{width:12px;height:12px}
+#plus{margin:0 0 1px 10px}
+.grow{flex:1;height:100%}
+#top [data-w]{width:46px;height:34px;border-radius:0;align-self:flex-start;margin:-8px 0 0 -4px}
+#top [data-w] svg{width:14px;height:14px}#top [data-w=close]:hover{background:#e81123;color:#fff}
+#nav{background:var(--bar);padding:6px 8px;border-bottom:1px solid var(--line)}
+#address{flex:1;min-width:0;height:34px;margin:0 6px;padding:0 16px;border-radius:17px;background:var(--field);box-shadow:0 0 0 0 var(--accent);transition:box-shadow .18s}
+input:focus{outline:0}#address:focus,#q:focus,#ftext:focus{box-shadow:0 0 0 2px var(--accent)}
+#star.on{color:var(--accent)}#star.on svg{fill:currentColor}
+main{flex:1;position:relative;overflow:hidden}
 webview,#home{position:absolute;inset:0;width:100%;height:100%}
 webview{visibility:hidden;background:#fff}webview.on{visibility:visible}
-#home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:pop .4s}
-#home h1{font-size:56px;font-weight:300}
-#q{width:min(560px,85%);padding:14px 22px;border-radius:30px;box-shadow:0 0 0 2px var(--accent)}
-#settings{position:fixed;right:12px;top:96px;z-index:5;background:var(--bar);padding:16px;border-radius:16px;box-shadow:0 12px 40px #0007;display:grid;gap:12px;animation:pop .2s}
-#panel{position:fixed;right:12px;top:96px;bottom:12px;width:340px;z-index:6;overflow:auto;background:var(--bar);padding:14px;border-radius:16px;box-shadow:0 12px 40px #0007;animation:pop .2s}
-.item{padding:8px 0;border-bottom:1px solid #8883;overflow-wrap:anywhere}.item small{display:block;opacity:.65}
-#find{justify-content:flex-end;background:var(--bar)}#ftext{background:var(--bg)}
-#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px}#tiles button{background:var(--bar);max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#home{background-size:cover;background-position:center}
-.tab img{width:16px;height:16px}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background-size:cover;background-position:center;background-color:var(--bar);animation:in .3s var(--ease)}
+#home h1,.logo,#q,#tiles{position:relative;z-index:1}
+.logo{font-size:44px;font-weight:600;letter-spacing:8px}
+#home h1{font-size:18px;font-weight:400;color:var(--dim)}
+#q{width:min(580px,85%);height:48px;padding:0 24px;border-radius:24px;background:var(--field);font-size:15px;box-shadow:0 6px 24px #0004;transition:box-shadow .18s}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px}
+#tiles button{background:var(--field);max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.wave{position:absolute;left:0;bottom:0;width:200%;height:150px;fill:var(--accent);stroke:none;opacity:.12;animation:drift 18s linear infinite}
+#settings,#panel{position:fixed;right:10px;top:90px;z-index:6;width:340px;max-height:calc(100vh - 100px);overflow:auto;background:var(--bar);padding:14px;border-radius:14px;border:1px solid var(--line);box-shadow:0 16px 48px #0008;transform-origin:top right;animation:pop .2s var(--ease)}
+h3{font-size:15px;font-weight:600;padding:2px 4px 10px}
+#settings label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 4px;border-bottom:1px solid var(--line)}
+#settings select{background:var(--field);width:150px}option{background:var(--field)}
+input[type=color]{width:34px;height:28px;padding:0;background:none;cursor:pointer}
+.btn{background:var(--field);padding:7px 12px}
+input[type=checkbox]{appearance:none;width:36px;height:20px;border-radius:10px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+input[type=checkbox]:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:checked:after{transform:translateX(16px)}
+#nowall{margin-top:8px;width:100%}
+.item{padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.item b{font-weight:600}.item small{display:block;color:var(--dim);margin:2px 0 6px}
+.item button{background:var(--field);margin-right:6px;padding:5px 10px}
+#panel p{color:var(--dim);padding:20px 4px;text-align:center}
+#find{justify-content:flex-end;background:var(--bar);padding:4px 10px}#ftext{background:var(--field);padding:6px 12px}
 [hidden]{display:none!important}
+@keyframes tab{from{width:40px;opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.96)}}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes drift{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header>
- <div class="row" id="top"><div id="tabs"></div><button id="plus" title="Новая вкладка">+</button><span class="grow"></span>
-  <button data-w="min" title="Свернуть">—</button><button data-w="max" title="Развернуть">▢</button><button data-w="close" title="Закрыть">✕</button></div>
- <div class="row"><button id="back" title="Назад">←</button><button id="fwd" title="Вперёд">→</button><button id="reload" title="Обновить">⟳</button>
-  <input id="address" placeholder="Адрес или запрос" spellcheck="false"><button id="star" title="Закладка (Ctrl+D)">☆</button><button data-p="downloads" title="Загрузки (Ctrl+J)">⭳</button><button data-p="bookmarks" title="Закладки">🔖</button><button data-p="history" title="История (Ctrl+H)">🕘</button><button id="gear" title="Настройки">⚙</button></div>
+ <div class="row" id="top"><div id="tabs"></div><button id="plus" title="Новая вкладка"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><span class="grow"></span><button data-w="min" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button data-w="max" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg></button><button data-w="close" title="Закрыть"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="row" id="nav"><button id="back" title="Назад"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button id="fwd" title="Вперёд"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button id="reload" title="Обновить"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 4v7h-7"/></svg></button><input id="address" placeholder="Поиск или адрес" spellcheck="false"><button id="star" title="Закладка (Ctrl+D)"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></button><button data-p="downloads" title="Загрузки (Ctrl+J)"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button><button data-p="bookmarks" title="Закладки"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button><button data-p="history" title="История (Ctrl+H)"><svg viewBox="0 0 24 24"><path d="M12 8v5l3 2M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5M3.5 3.5v5h5"/></svg></button><button id="gear" title="Настройки"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 4.5v5M8 14.5v5"/></svg></button></div>
 </header>
 <div class="row" id="find" hidden><input id="ftext" placeholder="Найти на странице"><span id="fcount"></span><button id="fclose">✕</button></div>
-<main><div id="home"><h1 id="clock"></h1><input id="q"><div id="tiles"></div></div></main>
+<main><div id="home"><svg class="wave" viewBox="0 0 1600 150" preserveAspectRatio="none"><path d="M0 70Q200 0 400 70T800 70T1200 70T1600 70V150H0Z"/></svg><div class="logo">WAVE</div><h1 id="clock"></h1><input id="q"><div id="tiles"></div></div></main>
 <aside id="panel" hidden></aside>
-<div id="settings" hidden>
+<div id="settings" hidden><h3>Настройки</h3>
  <label>Поисковик <select id="engine"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="yandex">Яндекс</option></select></label>
  <label>Тема <select id="theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
  <label>Цвет акцента <input type="color" id="accent"></label>
- <label>Обои <input type="file" id="wall" accept="image/*"></label><button id="nowall">Убрать обои</button>
+ <label>Обои <span class="btn">Выбрать картинку</span><input type="file" id="wall" accept="image/*" hidden></label><button id="nowall">Убрать обои</button>
  <label><input type="checkbox" id="showclock"> Показывать часы</label>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const engines={duck:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],yandex:['Яндекс','https://yandex.ru/search/?text=']};
-let cfg={engine:'duck',theme:'dark',accent:'#8b7cff'};
+let cfg={engine:'duck',theme:'dark',accent:'#4cc2ff'};
 try{Object.assign(cfg,JSON.parse(localStorage.cfg))}catch{}
+if(cfg.accent==='#8b7cff')cfg.accent='#4cc2ff';
 function apply(){
  for(const k in cfg)if($(k))$(k).value=cfg[k];
  document.body.className=cfg.theme==='light'?'light':'';
@@ -87,7 +120,7 @@ function go(url,t=cur){
 }
 function add(url){
  const el=document.createElement('div'),name=document.createElement('span'),x=document.createElement('button');
- el.className='tab';name.textContent='Новая вкладка';x.textContent='×';el.append(name,x);
+ el.className='tab';name.textContent='Новая вкладка';x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';const spin=document.createElement('i');spin.className='spin';el.append(spin,name,x);
  const t={el,name,url:''};tabs.push(t);$('tabs').append(el);
  el.onclick=()=>select(t);x.onclick=e=>{e.stopPropagation();close(t)};
  select(t);url?go(url,t):$('q').focus();

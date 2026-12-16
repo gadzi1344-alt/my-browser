@@ -22,7 +22,7 @@ function render(){
 const toggle=n=>{open=open===n?'':n;$('settings').hidden=true;render()};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>toggle(b.dataset.p));
 function refresh(){
- $('star').textContent=marks.some(m=>m.url===cur?.url)?'★':'☆';
+ $('star').classList.toggle('on',marks.some(m=>m.url===cur?.url));
  $('tiles').replaceChildren(...marks.slice(0,8).map(m=>el('button',m.title,()=>go(m.url))));
  render();
 }
@@ -36,6 +36,9 @@ $('star').onclick=star;
 
 function watch(v){
  const t=tabs.find(x=>x.view===v),icon=el('img','');icon.hidden=true;t.el.prepend(icon);
+ v.addEventListener('did-start-loading',()=>t.el.classList.add('load'));
+ v.addEventListener('did-stop-loading',()=>t.el.classList.remove('load'));
+ v.addEventListener('focus',closePop);
  v.addEventListener('page-favicon-updated',e=>{icon.src=e.favicons[0];icon.hidden=false});
  v.addEventListener('did-navigate',()=>{hist.unshift({url:v.getURL(),time:Date.now()});hist.length=Math.min(hist.length,300);save('hist',hist);refresh()});
  v.addEventListener('page-title-updated',e=>{const h=hist.find(x=>x.url===v.getURL());if(h){h.title=e.title;save('hist',hist)}});
@@ -64,6 +67,9 @@ function look(){
  const w=load('wall','');$('home').style.backgroundImage=w?`url("${w}")`:'';
  const c=load('clock',true);$('showclock').checked=c;$('clock').hidden=!c;
 }
+function closePop(){open='';$('settings').hidden=true;render()}
+$('gear').onclick=()=>{const h=!$('settings').hidden;closePop();$('settings').hidden=h};
+addEventListener('keydown',e=>e.key==='Escape'&&closePop());
 $('showclock').onchange=e=>{save('clock',e.target.checked);look()};
 $('nowall').onclick=()=>{save('wall','');look()};
 $('wall').onchange=async e=>{
