@@ -38,6 +38,12 @@ ipcMain.on('win', (_, a) => {
   else win.close();
 });
 
+ipcMain.on('shot', (_, data) => {
+  const head = 'data:image/png;base64,';
+  if (typeof data !== 'string' || !data.startsWith(head)) return;
+  const file = path.join(app.getPath('downloads'), `WAVE-${Date.now()}.png`);
+  require('fs').writeFile(file, data.slice(head.length), 'base64', err => { if (!err) shell.showItemInFolder(file); });
+});
 const files = new Map();
 ipcMain.on('dl', (_, id, a) => {
   const f = files.get(id); if (!f) return;
