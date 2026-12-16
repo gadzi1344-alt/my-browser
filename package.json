@@ -1,0 +1,19 @@
+{
+  "name": "my-browser",
+  "productName": "MyBrowser",
+  "version": "1.0.0",
+  "description": "Свой браузер на Electron",
+  "author": "me",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win" },
+  "dependencies": { "electron-updater": "6.8.11" },
+  "devDependencies": { "electron": "45.7.0", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "com.example.mybrowser",
+    "files": ["main.js", "preload.js", "ui.html"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "artifactName": "MyBrowser-Setup-${version}.${ext}" },
+    "portable": { "artifactName": "MyBrowser-Portable-${version}.${ext}" },
+    "publish": [{ "provider": "github", "releaseType": "release" }]
+  }
+}

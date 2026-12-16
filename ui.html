@@ -1,0 +1,100 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>MyBrowser</title>
+<style>
+:root{--bg:#171a2b;--bar:#222640;--fg:#eceefa;--accent:#8b7cff}
+.light{--bg:#f3f4fb;--bar:#dfe2f3;--fg:#1d2033}
+*{box-sizing:border-box;margin:0}
+body{height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:14px "Segoe UI",sans-serif;overflow:hidden;animation:open .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes open{from{transform:scale(.94);opacity:0}}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+button,input,select{font:inherit;color:inherit;border:0;border-radius:10px;background:transparent;padding:6px 11px}
+button{cursor:pointer;transition:background .2s,transform .1s}button:hover{background:#8884}button:active{transform:scale(.9)}
+:focus-visible{outline:2px solid var(--accent)}
+header{background:var(--bar)}
+.row{display:flex;gap:6px;align-items:center;padding:6px 8px}
+#top{-webkit-app-region:drag}#top button,#top .tab{-webkit-app-region:no-drag}
+#tabs{display:flex;gap:4px;min-width:0;overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;width:190px;min-width:60px;padding:6px 6px 6px 12px;border-radius:12px;cursor:pointer;animation:pop .25s}
+.tab.on{background:var(--bg)}.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tab button{padding:0 6px}
+.grow{flex:1}
+#address,#q,select{background:var(--bg)}#address{flex:1;border-radius:20px;padding:7px 16px}
+main{flex:1;position:relative;margin:8px;border-radius:16px;overflow:hidden}
+webview,#home{position:absolute;inset:0;width:100%;height:100%}
+webview{visibility:hidden;background:#fff}webview.on{visibility:visible}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:pop .4s}
+#home h1{font-size:56px;font-weight:300}
+#q{width:min(560px,85%);padding:14px 22px;border-radius:30px;box-shadow:0 0 0 2px var(--accent)}
+#settings{position:fixed;right:12px;top:96px;z-index:5;background:var(--bar);padding:16px;border-radius:16px;box-shadow:0 12px 40px #0007;display:grid;gap:12px;animation:pop .2s}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header>
+ <div class="row" id="top"><div id="tabs"></div><button id="plus" title="Новая вкладка">+</button><span class="grow"></span>
+  <button data-w="min" title="Свернуть">—</button><button data-w="max" title="Развернуть">▢</button><button data-w="close" title="Закрыть">✕</button></div>
+ <div class="row"><button id="back" title="Назад">←</button><button id="fwd" title="Вперёд">→</button><button id="reload" title="Обновить">⟳</button>
+  <input id="address" placeholder="Адрес или запрос" spellcheck="false"><button id="gear" title="Настройки">⚙</button></div>
+</header>
+<main><div id="home"><h1 id="clock"></h1><input id="q"></div></main>
+<div id="settings" hidden>
+ <label>Поисковик <select id="engine"><option value="duck">DuckDuckGo</option><option value="google">Google</option><option value="yandex">Яндекс</option></select></label>
+ <label>Тема <select id="theme"><option value="dark">Тёмная</option><option value="light">Светлая</option></select></label>
+ <label>Цвет акцента <input type="color" id="accent"></label>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const engines={duck:['DuckDuckGo','https://duckduckgo.com/?q='],google:['Google','https://www.google.com/search?q='],yandex:['Яндекс','https://yandex.ru/search/?text=']};
+let cfg={engine:'duck',theme:'dark',accent:'#8b7cff'};
+try{Object.assign(cfg,JSON.parse(localStorage.cfg))}catch{}
+function apply(){
+ for(const k in cfg)$(k).value=cfg[k];
+ document.body.className=cfg.theme==='light'?'light':'';
+ document.documentElement.style.setProperty('--accent',cfg.accent);
+ $('q').placeholder='Искать в '+engines[cfg.engine][0];
+ localStorage.cfg=JSON.stringify(cfg);
+}
+for(const k in cfg)$(k).oninput=e=>{cfg[k]=e.target.value;apply()};
+let tabs=[],cur;
+function toUrl(s){
+ if(/^https?:\/\//i.test(s))return s;
+ if(/^(localhost(:\d+)?|[^\s\/]+\.[^\s\/]{2,})(\/\S*)?$/.test(s))return 'https://'+s;
+ return engines[cfg.engine][1]+encodeURIComponent(s);
+}
+function select(t){
+ cur=t;
+ tabs.forEach(x=>{x.el.classList.toggle('on',x===t);x.view?.classList.toggle('on',x===t)});
+ $('home').hidden=!!t.view;$('address').value=t.url;
+}
+function go(url,t=cur){
+ t.url=url;
+ if(t.view){t.view.src=url}else{
+  const v=t.view=document.createElement('webview');
+  v.setAttribute('allowpopups','');v.src=url;
+  const sync=()=>{t.url=v.getURL();if(t===cur)$('address').value=t.url};
+  v.addEventListener('did-navigate',sync);v.addEventListener('did-navigate-in-page',sync);
+  v.addEventListener('page-title-updated',e=>t.name.textContent=e.title);
+  document.querySelector('main').append(v);
+ }
+ select(t);
+}
+function add(url){
+ const el=document.createElement('div'),name=document.createElement('span'),x=document.createElement('button');
+ el.className='tab';name.textContent='Новая вкладка';x.textContent='×';el.append(name,x);
+ const t={el,name,url:''};tabs.push(t);$('tabs').append(el);
+ el.onclick=()=>select(t);x.onclick=e=>{e.stopPropagation();close(t)};
+ select(t);url?go(url,t):$('q').focus();
+}
+function close(t){
+ const i=tabs.indexOf(t);tabs.splice(i,1);t.el.remove();t.view?.remove();
+ if(!tabs.length)add();else if(t===cur)select(tabs[Math.max(0,i-1)]);
+}
+for(const id of ['address','q'])$(id).onkeydown=e=>{const s=e.target.value.trim();if(e.key==='Enter'&&s){go(toUrl(s));e.target.blur();$('q').value=''}};
+$('plus').onclick=()=>add();
+$('back').onclick=()=>cur.view?.canGoBack()&&cur.view.goBack();
+$('fwd').onclick=()=>cur.view?.canGoForward()&&cur.view.goForward();
+$('reload').onclick=()=>cur.view?.reload();
+$('gear').onclick=()=>$('settings').hidden=!$('settings').hidden;
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>api.win(b.dataset.w));
+const cmds={new:()=>add(),close:()=>close(cur),address:()=>$('address').select(),reload:()=>cur.view?.reload(),open:u=>add(u)};
+api.onCmd((c,u)=>cmds[c](u));
+const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+tick();setInterval(tick,1000);apply();add();
+</script></body></html>
